@@ -1,12 +1,22 @@
 const Submission = require('../models/Submission');
+const SubmissionSettings = require('../models/SubmissionSettings');
 const cloudinary = require('../config/cloudinary');
-const { sendEmail } = require('../utils/email');
+const { sendRawEmail } = require('../utils/email');
 
 // @desc    Create submission
 // @route   POST /api/submissions
 // @access  Public
 exports.createSubmission = async (req, res) => {
   try {
+    // Respect the admin form-activation toggle
+    const settings = await SubmissionSettings.getSingleton();
+    if (!settings.formActive) {
+      return res.status(403).json({
+        success: false,
+        message: 'Submissions are currently closed.',
+      });
+    }
+
     const { artistName, email, instagram, description } = req.body;
 
     // Upload images to Cloudinary
@@ -36,11 +46,33 @@ exports.createSubmission = async (req, res) => {
       images: uploadedImages,
     });
 
-    // Send confirmation email
-    await sendEmail({
+    // Notify the designated admin recipient of the new submission
+    const adminRecipient = settings.notificationEmail || process.env.ADMIN_EMAIL;
+    if (adminRecipient) {
+      const imageLines = uploadedImages.length
+        ? uploadedImages.map((img, i) => `  ${i + 1}. ${img.url}`).join('\n')
+        : '  (none attached)';
+
+      await sendRawEmail({
+        to: adminRecipient,
+        replyTo: email,
+        subject: `New submission from ${artistName}`,
+        text:
+          `A new artist submission has been received.\n\n` +
+          `Artist:    ${artistName}\n` +
+          `Email:     ${email}\n` +
+          `Instagram: ${instagram || '—'}\n\n` +
+          `Description:\n${description || '—'}\n\n` +
+          `Images:\n${imageLines}\n\n` +
+          `Review it in the admin panel: ${process.env.CLIENT_URL || ''}/admin/submissions`,
+      });
+    }
+
+    // Send confirmation email to the artist
+    await sendRawEmail({
       to: email,
       subject: 'Submission Received - Deelaruze',
-      text: `Hi ${artistName},\n\nWe've received your submission and will review it within 2-3 weeks. We'll be in touch soon!\n\nDeelaruze Team`,
+      text: `Hi ${artistName},\n\nWe've received your submission and will review it soon. We'll be in touch!\n\nDeelaruze Team`,
     });
 
     res.status(201).json({
@@ -147,7 +179,7 @@ exports.updateSubmissionStatus = async (req, res) => {
     }
 
     if (emailSubject) {
-      await sendEmail({
+      await sendRawEmail({
         to: submission.email,
         subject: emailSubject,
         text: emailText,
@@ -196,6 +228,68 @@ exports.deleteSubmission = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error deleting submission',
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Get public submission settings (form state + announcement)
+// @route   GET /api/submissions/settings
+// @access  Public
+exports.getPublicSettings = async (req, res) => {
+  try {
+    const settings = await SubmissionSettings.getSingleton();
+    res.json({
+      success: true,
+      data: {
+        formActive: settings.formActive,
+        announcement: settings.announcement,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching submission settings',
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Get full submission settings (incl. notification email)
+// @route   GET /api/submissions/settings/admin
+// @access  Private/Admin
+exports.getAdminSettings = async (req, res) => {
+  try {
+    const settings = await SubmissionSettings.getSingleton();
+    res.json({ success: true, data: settings });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching submission settings',
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Update submission settings
+// @route   PUT /api/submissions/settings
+// @access  Private/Admin
+exports.updateSettings = async (req, res) => {
+  try {
+    const { formActive, announcement, notificationEmail } = req.body;
+    const settings = await SubmissionSettings.getSingleton();
+
+    if (formActive !== undefined) settings.formActive = !!formActive;
+    if (announcement !== undefined) settings.announcement = announcement;
+    if (notificationEmail !== undefined) settings.notificationEmail = notificationEmail;
+
+    await settings.save();
+
+    res.json({ success: true, data: settings });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: 'Error updating submission settings',
       error: error.message,
     });
   }

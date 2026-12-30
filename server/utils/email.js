@@ -49,3 +49,26 @@ exports.sendEmail = async ({ to, templateId, variables }) => {
     return null;
   }
 };
+
+// Send a plain (non-template) transactional email via Postmark.
+// Used for dynamic notifications where no Postmark template exists.
+exports.sendRawEmail = async ({ to, subject, text, html, replyTo }) => {
+  try {
+    const response = await postmark.post('/email', {
+      From:    `${process.env.FROM_NAME || 'Deelaruze'} <${process.env.FROM_EMAIL}>`,
+      To:      to,
+      Subject: subject,
+      TextBody: text,
+      ...(html    ? { HtmlBody: html } : {}),
+      ...(replyTo ? { ReplyTo: replyTo } : {}),
+      MessageStream: 'outbound',
+    });
+    return response.data;
+  } catch (error) {
+    const postmarkError = error.response?.data;
+    console.error(
+      `❌ Postmark Email Error (to: ${to}) — Code ${postmarkError?.ErrorCode}: ${postmarkError?.Message || error.message}`
+    );
+    return null;
+  }
+};

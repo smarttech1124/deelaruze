@@ -53,18 +53,31 @@ app.use('/api/', limiter);
 app.use('/uploads', express.static('uploads'));
 
 // Database connection
-mongoose.connect(process.env.MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-  .then(async() => {
-    console.log('✅ MongoDB connected successfully'); 
-    // await createAdminIfNotExists();
-  })
-  .catch((err) => {
-    console.error('❌ MongoDB connection error:', err);
-    process.exit(1);
-  });
+// Fail fast (10s) instead of hanging on the 30s default, and in development
+// retry with backoff so a not-yet-ready mongod doesn't crash nodemon.
+const connectWithRetry = (attempt = 1) => {
+  mongoose
+    .connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 10000,
+    })
+    .then(async () => {
+      console.log('✅ MongoDB connected successfully');
+      // await createAdminIfNotExists();
+    })
+    .catch((err) => {
+      console.error(`❌ MongoDB connection error (attempt ${attempt}):`, err.message);
+      if ((process.env.NODE_ENV || 'development') === 'development') {
+        const delay = Math.min(attempt * 3000, 15000);
+        console.log(
+          `↻ Retrying in ${delay / 1000}s — is mongod running at ${process.env.MONGODB_URI}?`
+        );
+        setTimeout(() => connectWithRetry(attempt + 1), delay);
+      } else {
+        process.exit(1);
+      }
+    });
+};
+connectWithRetry();
 
 
 app.use('/api/webhook/orders', require('./routes/webhook'));

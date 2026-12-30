@@ -31,7 +31,7 @@ import Dashboard from './pages/admin/Dashboard';
 import Publications from './pages/admin/Publications';
 import SetPublication from './pages/admin/SetPublication';
 import ViewPublication from './pages/admin/ViewPublication';
-// import Submissions from './pages/admin/Submissions';
+import Submissions from './pages/admin/Submissions';
 import AboutDeelaruze from './pages/admin/AboutDeelaruze';
 import Orders from './pages/admin/Orders';
 import Messages from './pages/admin/Messages';
@@ -92,7 +92,7 @@ function App() {
             <Route path="publications/new" element={<SetPublication />} />
             <Route path="publications/edit/:id" element={<SetPublication />} />
             <Route path="publications/:slug" element={<ViewPublication />} />
-            {/* <Route path="submissions" element={<Submissions />} /> */}
+            <Route path="submissions" element={<Submissions />} />
             <Route path="about" element={<AboutDeelaruze />} />
             <Route path="orders" element={<Orders />} />
             <Route path="messages" element={<Messages />} />

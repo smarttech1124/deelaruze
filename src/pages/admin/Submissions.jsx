@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, X, Eye, Mail } from 'lucide-react';
+import { Check, X, Eye, Mail, Trash2, Save } from 'lucide-react';
 import { submissionService } from '../../services/submissionService';
 import Button from '../../components/common/Button';
 import Loader from '../../components/common/Loader';
@@ -10,9 +10,64 @@ const Submissions = () => {
   const [filter, setFilter] = useState('pending');
   const [selectedSubmission, setSelectedSubmission] = useState(null);
 
+  // Form settings
+  const [settings, setSettings] = useState({
+    formActive: false,
+    announcement: '',
+    notificationEmail: '',
+  });
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
   useEffect(() => {
     loadSubmissions();
   }, [filter]);
+
+  const loadSettings = async () => {
+    try {
+      const data = await submissionService.getAdminSettings();
+      setSettings({
+        formActive: !!data.data.formActive,
+        announcement: data.data.announcement || '',
+        notificationEmail: data.data.notificationEmail || '',
+      });
+    } catch (error) {
+      console.error('Error loading settings:', error);
+    } finally {
+      setSettingsLoaded(true);
+    }
+  };
+
+  const handleSaveSettings = async () => {
+    setSavingSettings(true);
+    try {
+      await submissionService.updateSettings(settings);
+      alert('Settings saved!');
+    } catch (error) {
+      console.error('Error saving settings:', error);
+      alert('Failed to save settings');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this submission permanently? This also removes its images.')) {
+      return;
+    }
+    try {
+      await submissionService.delete(id);
+      await loadSubmissions();
+      setSelectedSubmission(null);
+    } catch (error) {
+      console.error('Error deleting submission:', error);
+      alert('Failed to delete submission');
+    }
+  };
 
   const loadSubmissions = async () => {
     setLoading(true);
@@ -142,6 +197,13 @@ const Submissions = () => {
                 <X size={20} />
                 REJECT
               </Button>
+              <button
+                onClick={() => handleDelete(submission._id)}
+                className="px-4 border-2 border-gray-700 text-gray-400 hover:border-red-600 hover:text-red-500 transition-colors flex items-center justify-center gap-2"
+                title="Delete submission"
+              >
+                <Trash2 size={20} />
+              </button>
             </div>
           </div>
         </div>
@@ -156,6 +218,92 @@ const Submissions = () => {
         <div className="mb-8">
           <h1 className="text-4xl font-black mb-2">SUBMISSIONS</h1>
           <p className="text-gray-400">Review and manage artist submissions</p>
+        </div>
+
+        {/* Form Settings Panel */}
+        <div className="bg-gray-900 border border-gray-800 p-6 mb-10">
+          <h2 className="text-2xl font-black mb-6">FORM SETTINGS</h2>
+
+          {!settingsLoaded ? (
+            <Loader size="md" />
+          ) : (
+            <div className="space-y-6">
+              {/* Activation toggle */}
+              <div className="flex items-center justify-between gap-4 flex-wrap">
+                <div>
+                  <p className="font-bold">Accept submissions</p>
+                  <p className="text-sm text-gray-500">
+                    When off, the public Submit page shows a closed message instead of the form.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettings((s) => ({ ...s, formActive: !s.formActive }))
+                  }
+                  role="switch"
+                  aria-checked={settings.formActive}
+                  className={`relative inline-flex h-8 w-16 flex-shrink-0 items-center rounded-full transition-colors ${
+                    settings.formActive ? 'bg-green-600' : 'bg-gray-700'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${
+                      settings.formActive ? 'translate-x-9' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Announcement */}
+              <div>
+                <label className="block text-sm font-bold mb-2">
+                  ANNOUNCEMENT TEXT
+                </label>
+                <textarea
+                  value={settings.announcement}
+                  onChange={(e) =>
+                    setSettings((s) => ({ ...s, announcement: e.target.value }))
+                  }
+                  rows={3}
+                  placeholder="Call for Artists for the Next THEEZ ARE OUR STREETZ..."
+                  className="w-full bg-black border border-gray-700 px-4 py-3 focus:outline-none focus:border-white resize-none"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Shown at the top of the public Submit page.
+                </p>
+              </div>
+
+              {/* Notification email */}
+              <div>
+                <label className="block text-sm font-bold mb-2">
+                  NOTIFICATION EMAIL
+                </label>
+                <input
+                  type="email"
+                  value={settings.notificationEmail}
+                  onChange={(e) =>
+                    setSettings((s) => ({ ...s, notificationEmail: e.target.value }))
+                  }
+                  placeholder="submissions@deelaruze.com"
+                  className="w-full bg-black border border-gray-700 px-4 py-3 focus:outline-none focus:border-white"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Every new submission is emailed here. Leave blank to use the server default.
+                </p>
+              </div>
+
+              <Button
+                onClick={handleSaveSettings}
+                loading={savingSettings}
+                variant="primary"
+                className="flex items-center gap-2"
+              >
+                <Save size={18} />
+                SAVE SETTINGS
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Filters */}
@@ -226,6 +374,13 @@ const Submissions = () => {
                     >
                       <Mail size={16} />
                     </a>
+                    <button
+                      onClick={() => handleDelete(sub._id)}
+                      className="px-4 py-2 border border-gray-700 hover:border-red-600 hover:text-red-500 transition-colors flex items-center gap-2"
+                      title="Delete submission"
+                    >
+                      <Trash2 size={16} />
+                    </button>
                   </div>
                 </div>
               </div>

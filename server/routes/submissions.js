@@ -7,7 +7,11 @@ const {
   getSubmission,
   updateSubmissionStatus,
   deleteSubmission,
+  getPublicSettings,
+  getAdminSettings,
+  updateSettings,
 } = require('../controllers/submissionController');
+const { protect, authorize } = require('../middleware/auth');
 
 // Configure multer
 const storage = multer.diskStorage({
@@ -36,11 +40,14 @@ const upload = multer({
 
 // Public routes
 router.post('/', upload.array('images', 10), createSubmission);
+router.get('/settings', getPublicSettings);
 
-// Protected routes (would need auth middleware)
-router.get('/', getAllSubmissions);
-router.get('/:id', getSubmission);
-router.put('/:id/status', updateSubmissionStatus);
-router.delete('/:id', deleteSubmission);
+// Protected routes (admin only) — /settings must be declared before /:id
+router.get('/settings/admin', protect, authorize('admin'), getAdminSettings);
+router.put('/settings', protect, authorize('admin'), updateSettings);
+router.get('/', protect, authorize('admin'), getAllSubmissions);
+router.get('/:id', protect, authorize('admin'), getSubmission);
+router.put('/:id/status', protect, authorize('admin'), updateSubmissionStatus);
+router.delete('/:id', protect, authorize('admin'), deleteSubmission);
 
 module.exports = router;

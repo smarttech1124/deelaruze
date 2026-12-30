@@ -35,7 +35,7 @@ const AdminLayout = () => {
   const menuItems = [
     { path: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/admin/publications', icon: FileText, label: 'Publications' },
-    // { path: '/admin/submissions', icon: Upload, label: 'Submissions' },
+    { path: '/admin/submissions', icon: Upload, label: 'Submissions' },
     { path: '/admin/about', icon: BookA, label: 'About Deelaruze' },
     { path: '/admin/orders', icon: ShoppingCart, label: 'Orders' },
     // { path: '/admin/stripe', icon: ShoppingCart, label: 'Orders Stripe' },

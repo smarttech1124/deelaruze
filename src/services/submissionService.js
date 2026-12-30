@@ -62,4 +62,37 @@ export const submissionService = {
       throw error;
     }
   },
+
+  // Get public form settings (form state + announcement)
+  getSettings: async () => {
+    try {
+      const response = await api.get('/submissions/settings');
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching submission settings:', error);
+      throw error;
+    }
+  },
+
+  // Get full settings incl. notification email (admin only)
+  getAdminSettings: async () => {
+    try {
+      const response = await api.get('/submissions/settings/admin');
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching admin submission settings:', error);
+      throw error;
+    }
+  },
+
+  // Update settings (admin only)
+  updateSettings: async (data) => {
+    try {
+      const response = await api.put('/submissions/settings', data);
+      return response.data;
+    } catch (error) {
+      console.error('Error updating submission settings:', error);
+      throw error;
+    }
+  },
 };
