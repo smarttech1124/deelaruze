@@ -9,7 +9,7 @@ const SubmissionForm = () => {
     artistName: '',
     email: '',
     instagram: '',
-    // description: '',
+    description: '',
   });
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -28,29 +28,46 @@ const SubmissionForm = () => {
     setFiles(selectedFiles);
   };
 
+  const validate = () => {
+    if (!formData.artistName.trim()) return 'Please enter your name or tagname.';
+    if (!/^\S+@\S+\.\S+$/.test(formData.email)) return 'Please enter a valid email.';
+    if (formData.description.trim().length < 50) {
+      return 'Please tell us about your work (at least 50 characters).';
+    }
+    return '';
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const validationError = validate();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     setLoading(true);
     setError('');
 
     try {
       const data = new FormData();
       data.append('artistName', formData.artistName);
-      data.append('instagram', formData.instagram);
       data.append('email', formData.email);
+      data.append('instagram', formData.instagram);
+      data.append('description', formData.description);
 
-      // files.forEach((file) => {
-      //   data.append('images', file);
-      // });
+      files.forEach((file) => {
+        data.append('images', file);
+      });
 
       await submissionService.create(data);
-      
+
       setSuccess(true);
       setFormData({
         artistName: '',
         email: '',
         instagram: '',
-        // description: '',
+        description: '',
       });
       setFiles([]);
     } catch (err) {
@@ -75,9 +92,9 @@ const SubmissionForm = () => {
   }
 
   return (
-    <div className="space-y-6 bg-gray-900 p-8">
+    <form onSubmit={handleSubmit} className="space-y-6 bg-gray-900 p-8">
       {error && (
-        <div className="bg-red-600/20 border border-red-600 p-4 text-red-600">
+        <div className="bg-red-600/20 border border-red-600 p-4 text-red-500">
           {error}
         </div>
       )}
@@ -89,7 +106,6 @@ const SubmissionForm = () => {
         onChange={handleChange}
         placeholder="What should we call you?"
         required
-        disabled
       />
 
       <Input
@@ -100,7 +116,6 @@ const SubmissionForm = () => {
         onChange={handleChange}
         placeholder="your@email.com"
         required
-        disabled
       />
 
       <Input
@@ -109,11 +124,9 @@ const SubmissionForm = () => {
         value={formData.instagram}
         onChange={handleChange}
         placeholder="@yourhandle"
-        required
-        disabled
       />
 
-      {/* <Input
+      <Input
         label="TELL US ABOUT YOUR WORK"
         name="description"
         type="textarea"
@@ -122,10 +135,9 @@ const SubmissionForm = () => {
         placeholder="What drives your creativity? Where do you create? What's your story?"
         rows={6}
         required
-        disabled
-      /> */}
+      />
 
-      {/* <div>
+      <div>
         <label className="block text-sm font-bold mb-2">
           PORTFOLIO / WORK SAMPLES
         </label>
@@ -136,7 +148,6 @@ const SubmissionForm = () => {
             accept="image/*"
             onChange={handleFileChange}
             className="hidden"
-            disabled
           />
           <Upload size={48} className="mx-auto mb-4 text-gray-500" />
           <p className="text-gray-400">
@@ -146,22 +157,21 @@ const SubmissionForm = () => {
           </p>
           <p className="text-sm text-gray-600 mt-2">PNG, JPG up to 10MB each</p>
         </label>
-      </div> */}
+      </div>
 
       <Button
-        onClick={handleSubmit}
+        type="submit"
         loading={loading}
         fullWidth
         size="lg"
-        disabled
       >
         SUBMIT YOUR WORK
       </Button>
 
-      {/* <p className="text-sm text-gray-500 text-center">
+      <p className="text-sm text-gray-500 text-center">
         We review every submission. If your work fits our vision, we'll be in touch.
-      </p> */}
-    </div>
+      </p>
+    </form>
   );
 };
 

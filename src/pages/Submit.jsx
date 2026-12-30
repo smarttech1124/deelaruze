@@ -1,8 +1,32 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import SubmissionForm from '../components/forms/SubmissionForm';
+import { submissionService } from '../services/submissionService';
 import { Upload, CheckCircle, Image, FileText, Award, Users, ArrowRight } from 'lucide-react';
 
+const DEFAULT_ANNOUNCEMENT =
+  'Call for artists for next THEEZ ARE OUR STREETZ Volume 6 opens January 2027';
+
 const Submit = () => {
+  const [formActive, setFormActive] = useState(false);
+  const [announcement, setAnnouncement] = useState(DEFAULT_ANNOUNCEMENT);
+
+  useEffect(() => {
+    let active = true;
+    submissionService
+      .getSettings()
+      .then((res) => {
+        if (!active || !res?.data) return;
+        setFormActive(!!res.data.formActive);
+        if (res.data.announcement) setAnnouncement(res.data.announcement);
+      })
+      .catch(() => {
+        /* fall back to defaults (form closed) on error */
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const criteria = [
     { icon: Image, title: 'Street art, graffiti, and sticker art', color: '#FF3366' },
     { icon: FileText, title: 'Photography documenting urban art culture', color: '#FFB800' },
@@ -104,8 +128,8 @@ const Submit = () => {
 
           {/* Opening Statement */}
           <div className="content-reveal mb-16" style={{ animationDelay: '0.2s' }}>
-            <div className="quote-highlight text-white">
-              Call for artists for next THEEZ ARE OUR STREETZ Volume 6 opens January 2027
+            <div className="quote-highlight text-white whitespace-pre-line">
+              {announcement}
             </div>
           </div>
 
@@ -186,10 +210,18 @@ const Submit = () => {
             <div className="flex items-center gap-4 mb-8">
               {/* <div className="h-1 w-12 bg-gradient-to-r from-transparent via-green-500 to-transparent" /> */}
               <h2 className="submit-title text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white leading-tight">
-                SUBMISSION CLOSED
+                {formActive ? 'SUBMIT YOUR WORK' : 'SUBMISSION CLOSED'}
               </h2>
             </div>
-            <SubmissionForm />
+            {formActive ? (
+              <SubmissionForm />
+            ) : (
+              <div className="bg-gray-900 p-8 text-center">
+                <p className="text-gray-300">
+                  Submissions are currently closed. Check back soon.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* What Happens Next */}
