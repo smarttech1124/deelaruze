@@ -10,7 +10,7 @@ const postmark = axios.create({
 });
 
 // Send Transactional Email Using Postmark Template
-exports.sendEmail = async ({ to, templateId, variables }) => {
+exports.sendEmail = async ({ to, templateId, variables, replyTo }) => {
   try {
     // Ensure every variable value is a string — guards against number/boolean
     // values that can cause unexpected rendering in Postmark templates
@@ -35,6 +35,7 @@ exports.sendEmail = async ({ to, templateId, variables }) => {
       To:         to,
       TemplateId: templateId,
       TemplateModel: safeVariables,
+      ...(replyTo ? { ReplyTo: replyTo } : {}),
       MessageStream: 'outbound',
     });
 

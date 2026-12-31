@@ -7,6 +7,11 @@ const submissionSchema = new mongoose.Schema(
       required: [true, 'Artist name is required'],
       trim: true,
     },
+    country: {
+      type: String,
+      required: [true, 'Country of residence is required'],
+      trim: true,
+    },
     email: {
       type: String,
       required: [true, 'Email is required'],
@@ -20,9 +25,7 @@ const submissionSchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      required: [true, 'Description is required'],
       trim: true,
-      minlength: [50, 'Description must be at least 50 characters'],
     },
     images: [
       {

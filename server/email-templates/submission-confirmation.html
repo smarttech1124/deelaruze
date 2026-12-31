@@ -1,0 +1,155 @@
+<!--
+  POSTMARK TEMPLATE — "Submission Received" (artist confirmation)
+  ---------------------------------------------------------------
+  Create this as a Postmark template, then put its Template ID (or alias)
+  in the SUBMISSION_CONFIRMATION_TEMPLATE_ID env var.
+
+  Suggested Subject:  We've got your submission — Deelaruze
+
+  Template variables (TemplateModel):
+    {{name}}       Artist name / tag
+    {{country}}    Country of residence
+    {{instagram}}  Instagram handle (display, e.g. "@handle" or "—")
+    {{email}}      Email address
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Submission Received – Deelaruze</title>
+</head>
+<body style="margin:0;padding:0;background:#0a0a0a;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+
+  <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+
+        <table width="600" cellpadding="0" cellspacing="0" role="presentation"
+               style="max-width:600px;width:100%;background:#111111;border-radius:4px;
+                      overflow:hidden;border:1px solid #222222;">
+
+          <!-- ── Header ── -->
+          <tr>
+            <td style="padding:40px 48px 32px;background:#000000;border-bottom:2px solid #9B5DE5;">
+              <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                <tr>
+                  <td>
+                    <p style="margin:0;font-size:22px;font-weight:700;letter-spacing:6px;
+                               color:#ffffff;text-transform:uppercase;">DEELARUZE</p>
+                    <p style="margin:6px 0 0;font-size:11px;letter-spacing:3px;
+                               color:#9B5DE5;text-transform:uppercase;">Street Art Publishing</p>
+                  </td>
+                  <td align="right">
+                    <p style="margin:0;font-size:28px;">&#127912;</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ── Hero ── -->
+          <tr>
+            <td style="padding:40px 48px 0;">
+              <p style="margin:0;font-size:11px;letter-spacing:3px;
+                         color:#9B5DE5;text-transform:uppercase;">Submission received</p>
+              <h1 style="margin:12px 0 0;font-size:28px;font-weight:700;
+                          line-height:1.2;color:#ffffff;letter-spacing:1px;">
+                Thanks, {{name}}.
+              </h1>
+              <p style="margin:16px 0 0;font-size:14px;line-height:1.8;color:#888888;">
+                We&#39;ve received your submission and our team will review it shortly.
+                If your work fits our vision, we&#39;ll be in touch at the email below.
+              </p>
+            </td>
+          </tr>
+
+          <!-- ── Submission Details ── -->
+          <tr>
+            <td style="padding:28px 48px 0;">
+              <p style="margin:0 0 16px;font-size:11px;letter-spacing:3px;
+                         color:#555555;text-transform:uppercase;">What you sent us</p>
+              <table width="100%" cellpadding="0" cellspacing="0" role="presentation"
+                     style="background:#1a1a1a;border-radius:4px;overflow:hidden;">
+                <tr>
+                  <td style="padding:16px 24px;border-bottom:1px solid #222222;">
+                    <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                      <tr>
+                        <td style="font-size:11px;letter-spacing:2px;color:#555555;text-transform:uppercase;">Name / Tag</td>
+                        <td align="right" style="font-size:13px;font-weight:700;color:#ffffff;">{{name}}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:16px 24px;border-bottom:1px solid #222222;">
+                    <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                      <tr>
+                        <td style="font-size:11px;letter-spacing:2px;color:#555555;text-transform:uppercase;">Country</td>
+                        <td align="right" style="font-size:13px;color:#cccccc;">{{country}}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:16px 24px;border-bottom:1px solid #222222;">
+                    <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                      <tr>
+                        <td style="font-size:11px;letter-spacing:2px;color:#555555;text-transform:uppercase;">Instagram</td>
+                        <td align="right" style="font-size:13px;color:#cccccc;">{{instagram}}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:16px 24px;">
+                    <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                      <tr>
+                        <td style="font-size:11px;letter-spacing:2px;color:#555555;text-transform:uppercase;">Email</td>
+                        <td align="right" style="font-size:13px;color:#cccccc;">{{email}}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ── Help ── -->
+          <tr>
+            <td style="padding:40px 48px;">
+              <table width="100%" cellpadding="0" cellspacing="0" role="presentation"
+                     style="border-top:1px solid #222222;">
+                <tr>
+                  <td style="padding-top:28px;font-size:13px;line-height:1.8;color:#555555;">
+                    Didn&#39;t submit this, or need to make a change? Just reply to this email.
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding-top:16px;font-size:13px;color:#444444;">
+                    &#8212; Deelaruze
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ── Footer ── -->
+          <tr>
+            <td style="background:#000000;border-top:1px solid #1a1a1a;padding:24px 48px;text-align:center;">
+              <p style="margin:0;font-size:11px;letter-spacing:2px;color:#333333;text-transform:uppercase;">
+                &#169; 2026 Deelaruze. All rights reserved.
+              </p>
+              <p style="margin:8px 0 0;font-size:11px;color:#2a2a2a;letter-spacing:1px;">
+                Street Art Publishing
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>
