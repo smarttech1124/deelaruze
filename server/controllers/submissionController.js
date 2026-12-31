@@ -27,9 +27,7 @@ exports.createSubmission = async (req, res) => {
     });
 
     // Shared template variables
-    const handle = (instagram || '').replace(/^@/, '').trim();
     const instagramDisplay = instagram ? (instagram.startsWith('@') ? instagram : `@${instagram}`) : '—';
-    const instagramUrl = handle ? `https://instagram.com/${handle}` : '';
     const submittedAt = new Date(submission.createdAt).toLocaleString('en-GB', {
       dateStyle: 'medium',
       timeStyle: 'short',
@@ -48,8 +46,6 @@ exports.createSubmission = async (req, res) => {
           country,
           email,
           instagram: instagramDisplay,
-          instagramUrl,
-          hasInstagram: !!handle,
           submittedAt,
           adminUrl,
         },
