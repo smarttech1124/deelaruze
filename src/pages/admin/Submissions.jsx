@@ -56,7 +56,7 @@ const Submissions = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this submission permanently? This also removes its images.')) {
+    if (!window.confirm('Delete this submission permanently? This cannot be undone.')) {
       return;
     }
     try {
@@ -129,7 +129,10 @@ const Submissions = () => {
             <div className="mb-6">
               <h3 className="text-xl font-black mb-4">ARTIST INFORMATION</h3>
               <div className="space-y-2 text-gray-300">
-                <p><strong>Name:</strong> {submission.artistName}</p>
+                <p><strong>Name / Tag:</strong> {submission.artistName}</p>
+                {submission.country && (
+                  <p><strong>Country:</strong> {submission.country}</p>
+                )}
                 <p><strong>Email:</strong> {submission.email}</p>
                 {submission.instagram && (
                   <p><strong>Instagram:</strong> {submission.instagram}</p>
@@ -139,33 +142,37 @@ const Submissions = () => {
               </div>
             </div>
 
-            {/* Description */}
-            <div className="mb-6">
-              <h3 className="text-xl font-black mb-4">DESCRIPTION</h3>
-              <p className="text-gray-300 whitespace-pre-wrap">{submission.description}</p>
-            </div>
-
-            {/* Images */}
-            <div className="mb-6">
-              <h3 className="text-xl font-black mb-4">PORTFOLIO ({submission.images?.length || 0} images)</h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {submission.images?.map((img, index) => (
-                  <a
-                    key={index}
-                    href={img.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="aspect-square bg-gray-800 hover:opacity-75 transition-opacity"
-                  >
-                    <img
-                      src={img.url}
-                      alt={`Work ${index + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </a>
-                ))}
+            {/* Description (legacy submissions only) */}
+            {submission.description && (
+              <div className="mb-6">
+                <h3 className="text-xl font-black mb-4">DESCRIPTION</h3>
+                <p className="text-gray-300 whitespace-pre-wrap">{submission.description}</p>
               </div>
-            </div>
+            )}
+
+            {/* Images (legacy submissions only) */}
+            {submission.images?.length > 0 && (
+              <div className="mb-6">
+                <h3 className="text-xl font-black mb-4">PORTFOLIO ({submission.images.length} images)</h3>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {submission.images.map((img, index) => (
+                    <a
+                      key={index}
+                      href={img.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="aspect-square bg-gray-800 hover:opacity-75 transition-opacity"
+                    >
+                      <img
+                        src={img.url}
+                        alt={`Work ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Admin Notes */}
             <div className="mb-6">
@@ -341,6 +348,9 @@ const Submissions = () => {
                   <div>
                     <h3 className="text-xl font-black">{sub.artistName}</h3>
                     <p className="text-gray-400">{sub.email}</p>
+                    {sub.country && (
+                      <p className="text-sm text-gray-500">{sub.country}</p>
+                    )}
                     {sub.instagram && (
                       <p className="text-sm text-gray-500">{sub.instagram}</p>
                     )}
@@ -348,14 +358,8 @@ const Submissions = () => {
                   <StatusBadge status={sub.status} />
                 </div>
 
-                <p className="text-gray-300 mb-4 line-clamp-2">
-                  {sub.description}
-                </p>
-
                 <div className="flex items-center justify-between">
                   <div className="text-sm text-gray-500">
-                    <span>{sub.images?.length || 0} images</span>
-                    <span className="mx-2">•</span>
                     <span>{new Date(sub.createdAt).toLocaleDateString()}</span>
                   </div>
 

@@ -1,7 +1,7 @@
 const Submission = require('../models/Submission');
 const SubmissionSettings = require('../models/SubmissionSettings');
 const cloudinary = require('../config/cloudinary');
-const { sendRawEmail } = require('../utils/email');
+const { sendEmail, sendRawEmail } = require('../utils/email');
 
 // @desc    Create submission
 // @route   POST /api/submissions
@@ -17,63 +17,58 @@ exports.createSubmission = async (req, res) => {
       });
     }
 
-    const { artistName, email, instagram, description } = req.body;
-
-    // Upload images to Cloudinary
-    const uploadedImages = [];
-    if (req.files && req.files.length > 0) {
-      for (const file of req.files) {
-        const result = await cloudinary.uploader.upload(file.path, {
-          folder: 'deelaruze/submissions',
-          transformation: [
-            { width: 2000, height: 2000, crop: 'limit' },
-            { quality: 'auto' },
-          ],
-        });
-
-        uploadedImages.push({
-          url: result.secure_url,
-          publicId: result.public_id,
-        });
-      }
-    }
+    const { artistName, country, instagram, email } = req.body;
 
     const submission = await Submission.create({
       artistName,
-      email,
+      country,
       instagram,
-      description,
-      images: uploadedImages,
+      email,
     });
+
+    // Shared template variables
+    const handle = (instagram || '').replace(/^@/, '').trim();
+    const instagramDisplay = instagram ? (instagram.startsWith('@') ? instagram : `@${instagram}`) : '—';
+    const instagramUrl = handle ? `https://instagram.com/${handle}` : '';
+    const submittedAt = new Date(submission.createdAt).toLocaleString('en-GB', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+    const adminUrl = `${process.env.CLIENT_URL || ''}/admin/submissions`;
 
     // Notify the designated admin recipient of the new submission
     const adminRecipient = settings.notificationEmail || process.env.ADMIN_EMAIL;
-    if (adminRecipient) {
-      const imageLines = uploadedImages.length
-        ? uploadedImages.map((img, i) => `  ${i + 1}. ${img.url}`).join('\n')
-        : '  (none attached)';
-
-      await sendRawEmail({
+    if (adminRecipient && process.env.SUBMISSION_ADMIN_TEMPLATE_ID) {
+      await sendEmail({
         to: adminRecipient,
         replyTo: email,
-        subject: `New submission from ${artistName}`,
-        text:
-          `A new artist submission has been received.\n\n` +
-          `Artist:    ${artistName}\n` +
-          `Email:     ${email}\n` +
-          `Instagram: ${instagram || '—'}\n\n` +
-          `Description:\n${description || '—'}\n\n` +
-          `Images:\n${imageLines}\n\n` +
-          `Review it in the admin panel: ${process.env.CLIENT_URL || ''}/admin/submissions`,
+        templateId: process.env.SUBMISSION_ADMIN_TEMPLATE_ID,
+        variables: {
+          artistName,
+          country,
+          email,
+          instagram: instagramDisplay,
+          instagramUrl,
+          hasInstagram: !!handle,
+          submittedAt,
+          adminUrl,
+        },
       });
     }
 
     // Send confirmation email to the artist
-    await sendRawEmail({
-      to: email,
-      subject: 'Submission Received - Deelaruze',
-      text: `Hi ${artistName},\n\nWe've received your submission and will review it soon. We'll be in touch!\n\nDeelaruze Team`,
-    });
+    if (process.env.SUBMISSION_CONFIRMATION_TEMPLATE_ID) {
+      await sendEmail({
+        to: email,
+        templateId: process.env.SUBMISSION_CONFIRMATION_TEMPLATE_ID,
+        variables: {
+          name: artistName,
+          country,
+          email,
+          instagram: instagramDisplay,
+        },
+      });
+    }
 
     res.status(201).json({
       success: true,

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Upload } from 'lucide-react';
 import Input from '../common/Input';
 import Button from '../common/Button';
 import { submissionService } from '../../services/submissionService';
@@ -7,11 +6,10 @@ import { submissionService } from '../../services/submissionService';
 const SubmissionForm = () => {
   const [formData, setFormData] = useState({
     artistName: '',
-    email: '',
+    country: '',
     instagram: '',
-    description: '',
+    email: '',
   });
-  const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
@@ -23,17 +21,10 @@ const SubmissionForm = () => {
     });
   };
 
-  const handleFileChange = (e) => {
-    const selectedFiles = Array.from(e.target.files);
-    setFiles(selectedFiles);
-  };
-
   const validate = () => {
     if (!formData.artistName.trim()) return 'Please enter your name or tagname.';
+    if (!formData.country.trim()) return 'Please enter your country of residence.';
     if (!/^\S+@\S+\.\S+$/.test(formData.email)) return 'Please enter a valid email.';
-    if (formData.description.trim().length < 50) {
-      return 'Please tell us about your work (at least 50 characters).';
-    }
     return '';
   };
 
@@ -50,26 +41,15 @@ const SubmissionForm = () => {
     setError('');
 
     try {
-      const data = new FormData();
-      data.append('artistName', formData.artistName);
-      data.append('email', formData.email);
-      data.append('instagram', formData.instagram);
-      data.append('description', formData.description);
-
-      files.forEach((file) => {
-        data.append('images', file);
+      await submissionService.create({
+        artistName: formData.artistName.trim(),
+        country: formData.country.trim(),
+        instagram: formData.instagram.trim(),
+        email: formData.email.trim(),
       });
-
-      await submissionService.create(data);
 
       setSuccess(true);
-      setFormData({
-        artistName: '',
-        email: '',
-        instagram: '',
-        description: '',
-      });
-      setFiles([]);
+      setFormData({ artistName: '', country: '', instagram: '', email: '' });
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to submit. Please try again.');
     } finally {
@@ -100,7 +80,7 @@ const SubmissionForm = () => {
       )}
 
       <Input
-        label="YOUR NAME / TAGNAME"
+        label="YOUR NAME / TAG"
         name="artistName"
         value={formData.artistName}
         onChange={handleChange}
@@ -109,12 +89,11 @@ const SubmissionForm = () => {
       />
 
       <Input
-        label="EMAIL"
-        name="email"
-        type="email"
-        value={formData.email}
+        label="COUNTRY OF RESIDENCE"
+        name="country"
+        value={formData.country}
         onChange={handleChange}
-        placeholder="your@email.com"
+        placeholder="Where are you based?"
         required
       />
 
@@ -127,37 +106,14 @@ const SubmissionForm = () => {
       />
 
       <Input
-        label="TELL US ABOUT YOUR WORK"
-        name="description"
-        type="textarea"
-        value={formData.description}
+        label="EMAIL"
+        name="email"
+        type="email"
+        value={formData.email}
         onChange={handleChange}
-        placeholder="What drives your creativity? Where do you create? What's your story?"
-        rows={6}
+        placeholder="your@email.com"
         required
       />
-
-      <div>
-        <label className="block text-sm font-bold mb-2">
-          PORTFOLIO / WORK SAMPLES
-        </label>
-        <label className="border-2 border-dashed border-gray-700 p-12 text-center hover:border-gray-500 transition-colors cursor-pointer block">
-          <input
-            type="file"
-            multiple
-            accept="image/*"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-          <Upload size={48} className="mx-auto mb-4 text-gray-500" />
-          <p className="text-gray-400">
-            {files.length > 0
-              ? `${files.length} file(s) selected`
-              : 'Click to upload images or drag and drop'}
-          </p>
-          <p className="text-sm text-gray-600 mt-2">PNG, JPG up to 10MB each</p>
-        </label>
-      </div>
 
       <Button
         type="submit"

@@ -2,13 +2,9 @@ import api from './api';
 
 export const submissionService = {
   // Create new submission
-  create: async (formData) => {
+  create: async (payload) => {
     try {
-      const response = await api.post('/submissions', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const response = await api.post('/submissions', payload);
       return response.data;
     } catch (error) {
       console.error('Error creating submission:', error);
