@@ -10,8 +10,7 @@
     {{artistName}}    Artist name / tag
     {{country}}       Country of residence
     {{instagram}}     Instagram handle (display, e.g. "@handle" or "—")
-    {{instagramUrl}}  Full Instagram URL (empty if none)
-    {{#hasInstagram}} Section block — rendered only when a handle was given
+    {{instagramUrl}}  Full Instagram URL (empty if none; when set, the handle links to it)
     {{email}}         Submitter email (also set as Reply-To)
     {{submittedAt}}   Formatted submission timestamp
     {{adminUrl}}      Link to the admin submissions panel
@@ -112,10 +111,7 @@
                     <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
                       <tr>
                         <td style="font-size:11px;letter-spacing:2px;color:#555555;text-transform:uppercase;">Instagram</td>
-                        <td align="right" style="font-size:13px;color:#cccccc;">
-                          {{#hasInstagram}}<a href="{{instagramUrl}}" style="color:#9B5DE5;text-decoration:none;">{{instagram}}</a>{{/hasInstagram}}
-                          {{^hasInstagram}}&#8212;{{/hasInstagram}}
-                        </td>
+                        <td align="right" style="font-size:13px;color:#cccccc;">{{#instagramUrl}}<a href="{{instagramUrl}}" style="color:#9B5DE5;text-decoration:none;">{{instagram}}</a>{{/instagramUrl}}{{^instagramUrl}}{{instagram}}{{/instagramUrl}}</td>
                       </tr>
                     </table>
                   </td>
